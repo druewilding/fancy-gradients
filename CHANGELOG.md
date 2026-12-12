@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/druewilding/fancy-gradients/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+
+### Features
+
+* Keep paintings sent from Gradient Painter ([#5](https://github.com/druewilding/fancy-gradients/issues/5)) ([48c32eb](https://github.com/druewilding/fancy-gradients/commit/48c32eba544d58eb853ba7b1eb21796a9bcf6fde))
+* Redesign the gallery with klods-css, with today's gradient, surprises, dancing and remixing ([#3](https://github.com/druewilding/fancy-gradients/issues/3)) ([b60c4b2](https://github.com/druewilding/fancy-gradients/commit/b60c4b298230b1db0e7e48a00d476fedc266b0e4))
+
+
+### Bug Fixes
+
+* Keep the cards straight, and show the dance's CSS only when it pauses ([#4](https://github.com/druewilding/fancy-gradients/issues/4)) ([3a51381](https://github.com/druewilding/fancy-gradients/commit/3a51381d64acfba1ca579e46fe08f170fb2d88d0))
+
 ## 1.0.0 (2026-12-12)
 
 
