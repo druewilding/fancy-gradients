@@ -1,224 +1,158 @@
-body {
-  padding: 10px;
-  font-family: "Open Sans", sans-serif;
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+/* On a phone: the big one, a strip of cards to swipe, then the details.
+   Wider: the cards go down the left. */
+.gallery__layout {
+  display: grid;
+  grid-template-areas: "stage" "pick" "show";
+  gap: var(--klods-space-5);
 }
 
-#demo,
-.box {
-  border: 1px solid #bbb;
-  border-radius: 0.5em;
+@media (min-width: 60rem) {
+  .gallery__layout {
+    grid-template-areas: "pick stage" "pick show";
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(21rem, 28%) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--klods-space-6);
+  }
 }
 
-#demo {
-  clear: all;
-  display: inline-block;
-  width: 95vw;
-  height: 60vh;
-  background-size: cover;
-  background-repeat: no-repeat;
-  margin-top: 1em;
+.stage {
+  grid-area: stage;
 }
 
-.box {
+.gallery__pick {
+  grid-area: pick;
+  min-width: 0;
+}
+
+.gallery__show {
+  grid-area: show;
+  display: flex;
+  flex-direction: column;
+  gap: var(--klods-space-4);
+  min-width: 0;
+}
+
+/* ── The big one ────────────────────────────────────────────────────────── */
+
+.stage__bar {
+  align-items: flex-start;
+}
+
+.stage__name {
+  margin: 0;
+  font-size: var(--klods-font-size-2xl);
+  line-height: var(--klods-line-height-tight);
+}
+
+.stage__credit {
+  margin: var(--klods-space-1) 0 0;
+  font-size: var(--klods-font-size-sm);
+}
+
+/* ── The cards ──────────────────────────────────────────────────────────── */
+
+.cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: var(--klods-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--klods-space-1);
+  width: 100%;
+  padding: var(--klods-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--klods-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
   cursor: pointer;
-  display: inline-block;
-  margin: 0.1em;
-  width: 4em;
-  height: 4em;
+  transition:
+    background var(--klods-transition),
+    border-color var(--klods-transition);
 }
 
-.box.active,
-.box:hover {
-  border: 1px solid #222;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+.card:hover {
+  background: var(--klods-color-surface-2);
 }
 
-.windfall {
-  background-color: #3a2d5d;
-  background-image:
-    radial-gradient(circle at 30% 30%, rgba(255, 0, 255, 0.6), transparent 70%),
-    radial-gradient(circle at 80% 60%, rgba(0, 255, 255, 0.6), transparent 60%),
-    radial-gradient(circle at 10% 80%, rgba(0, 0, 255, 0.6), transparent 50%);
+.card[aria-pressed="true"] {
+  border-color: var(--klods-color-accent);
+  background: var(--klods-color-surface);
 }
 
-.party {
-  background-color: teal;
-  background-image:
-    radial-gradient(circle at top left, rgba(255, 255, 255, 0.5), transparent 50%),
-    radial-gradient(circle at top right, rgba(255, 255, 255, 0.5), transparent 60%),
-    radial-gradient(at bottom left, rgba(255, 0, 255, 0.5), transparent 80%),
-    radial-gradient(at bottom right, rgba(255, 100, 100, 0.5), transparent 30%);
+.card:focus-visible {
+  outline: 2px solid var(--klods-color-accent);
+  outline-offset: 2px;
 }
 
-.fun {
-  /* Credit: Mathieu Veber */
-  background-image:
-    radial-gradient(circle at 30% 5%, #ffdb58, transparent 50%),
-    radial-gradient(circle at 59% 78%, #ff7f50, transparent 40%),
-    radial-gradient(circle at 7% 70%, #40e0d0, transparent 70%),
-    radial-gradient(circle at 95% 4%, #d896ff, transparent 40%),
-    radial-gradient(circle at 99% 92%, #fffacd, transparent 100%);
+.card__swatch {
+  display: block;
+  aspect-ratio: 1;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-md);
+  transition: transform var(--klods-transition);
 }
 
-.swishy {
-  background-image:
-    radial-gradient(circle at 17% 41%, #0000ff, transparent 80%),
-    radial-gradient(circle at 60% 7%, #ff00ff, transparent 80%),
-    radial-gradient(circle at 75% 82%, #7f00ff, transparent 80%),
-    radial-gradient(circle at 86% 28%, #ff007f, transparent 80%),
-    radial-gradient(circle at 2% 93%, #ff007f, transparent 80%);
+.card__name {
+  font-size: var(--klods-font-size-sm);
 }
 
-.sunray {
-  background-image:
-    radial-gradient(circle at 99% 2%, #353535, transparent 80%),
-    radial-gradient(circle at 4% 11%, #faf474, transparent 80%),
-    radial-gradient(circle at 29% 77%, #feceab, transparent 80%),
-    radial-gradient(circle at 90% 86%, #e84a5f, transparent 80%);
+/* One you kept */
+.card--kept .card__name::before {
+  content: "♥ ";
+  color: var(--klods-color-accent);
 }
 
-.spotlights {
-  background-color: #000428;
-  background-image:
-    radial-gradient(circle at 20% 40%, #fbc2eb 0%, transparent 50%),
-    radial-gradient(circle at 80% 60%, #a6c1ee 0%, transparent 50%);
+@media (prefers-reduced-motion: no-preference) {
+  .card:hover .card__swatch {
+    transform: scale(1.05) rotate(-3deg);
+  }
+
+  .card[aria-pressed="true"] .card__swatch {
+    transform: scale(1.05) rotate(2deg);
+  }
 }
 
-.showdown {
-  background-color: #000428;
-  background-image:
-    radial-gradient(circle at 20% 20%, #007991 0%, transparent 70%),
-    radial-gradient(circle at 90% 10%, #20a967 0%, transparent 70%),
-    radial-gradient(circle at 90% 90%, #78a1ff 0%, transparent 60%),
-    radial-gradient(circle at 40% 80%, #78ffd6 0%, transparent 80%);
+.gallery__hint {
+  margin: var(--klods-space-3) 0 0;
+  font-size: var(--klods-font-size-sm);
+  text-align: center;
 }
 
-.fresh {
-  background-image:
-    radial-gradient(circle at 85% 18%, #d7aefb, transparent 80%),
-    radial-gradient(circle at 23% 67%, #a7feeb, transparent 80%),
-    radial-gradient(circle at 17% 3%, #faf474, transparent 80%),
-    radial-gradient(circle at 81% 75%, #ffd460, transparent 80%);
+/* No arrow keys to press on a phone */
+@media (hover: none) {
+  .gallery__hint {
+    display: none;
+  }
 }
 
-.bubbles {
-  background-image:
-    radial-gradient(circle at 11% 20%, #fffacd, transparent 30%),
-    radial-gradient(circle at 1% 81%, #fffacd, transparent 30%),
-    radial-gradient(circle at 44% 21%, #fffacd, transparent 30%),
-    radial-gradient(circle at 48% 64%, #fffacd, transparent 30%),
-    radial-gradient(circle at 77% 50%, #fffacd, transparent 30%),
-    radial-gradient(circle at 84% 3%, #fffacd, transparent 30%),
-    radial-gradient(circle at 95% 96%, #fffacd, transparent 30%),
-    radial-gradient(circle at 27% 31%, #cb4154, transparent 100%),
-    radial-gradient(circle at 84% 49%, #4b0082, transparent 100%),
-    radial-gradient(circle at 10% 50%, #40e0d0, transparent 100%);
-}
+@media (max-width: 40rem) {
+  .cards {
+    grid-auto-flow: column;
+    grid-auto-columns: 5.5rem;
+    grid-template-columns: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-bottom: var(--klods-space-2);
+  }
 
-.wow {
-  background-image:
-    radial-gradient(circle at 12% 4%, #40e0d0, transparent 60%),
-    radial-gradient(circle at 59% 62%, #d896ff, transparent 60%),
-    radial-gradient(circle at 91% 13%, #ea7e5d, transparent 60%),
-    radial-gradient(circle at 22% 95%, #4b0082, transparent 60%),
-    radial-gradient(circle at 84% 84%, #cb4154, transparent 60%),
-    radial-gradient(circle at 2% 9%, #36454f, transparent 60%);
-}
+  .cards > li {
+    scroll-snap-align: start;
+  }
 
-.dusky {
-  background-color: #000428;
-  background-image:
-    radial-gradient(circle at 10% 30%, #004e92 0%, transparent 50%),
-    radial-gradient(circle at 80% 0%, #000428 0%, transparent 50%),
-    radial-gradient(circle at 60% 80%, #fbc2eb 0%, transparent 80%);
-}
-
-.jupiter {
-  background-image: linear-gradient(to bottom, #ffd89b, #19547b);
-}
-
-.juice {
-  background-image: linear-gradient(to right, #7b4397, #dc2430);
-}
-
-.minty {
-  background-image: linear-gradient(40deg, #00c9ff, #92fe9d);
-}
-
-.lavender {
-  background-image: radial-gradient(circle, #fbc2eb, #a6c1ee);
-}
-
-.corporate {
-  background-image: radial-gradient(circle, #004e92, #000428);
-}
-
-.peach {
-  background-image: linear-gradient(to right, #f12711, #f5af19);
-}
-
-.yummy {
-  background-image: linear-gradient(23deg, rgb(3, 0, 30), rgb(115, 3, 192), rgb(236, 56, 188), rgb(253, 239, 249));
-}
-
-.political {
-  background-image:
-    radial-gradient(circle at 96% 10%, #cb4154, transparent 80%),
-    radial-gradient(circle at 8% 40%, #1560bd, transparent 100%),
-    radial-gradient(circle at 64% 67%, #4b0082, transparent 100%),
-    radial-gradient(circle at 31% 11%, #36454f, transparent 100%);
-}
-
-.elmer {
-  background-image:
-    radial-gradient(circle at 48% 48%, #1560bd, transparent 10%),
-    radial-gradient(circle at 71% 28%, #4b0082, transparent 10%),
-    radial-gradient(circle at 29% 25%, #ff7f50, transparent 10%),
-    radial-gradient(circle at 34% 55%, #1560bd, transparent 10%),
-    radial-gradient(circle at 49% 19%, #008080, transparent 10%),
-    radial-gradient(circle at 61% 71%, #4b0082, transparent 10%),
-    radial-gradient(circle at 64% 13%, #228b22, transparent 10%),
-    radial-gradient(circle at 12% 73%, #ff7f50, transparent 10%),
-    radial-gradient(circle at 14% 10%, #fff0f5, transparent 10%),
-    radial-gradient(circle at 22% 50%, #d896ff, transparent 10%),
-    radial-gradient(circle at 45% 73%, #ffdb58, transparent 10%),
-    radial-gradient(circle at 59% 48%, #cb4154, transparent 10%),
-    radial-gradient(circle at 72% 66%, #ffe5b4, transparent 10%),
-    radial-gradient(circle at 11% 12%, #87ceeb, transparent 10%),
-    radial-gradient(circle at 25% 7%, #f5f5dc, transparent 10%),
-    radial-gradient(circle at 5% 39%, #708090, transparent 10%),
-    radial-gradient(circle at 51% 95%, #d896ff, transparent 10%),
-    radial-gradient(circle at 25% 86%, #cb4154, transparent 10%),
-    radial-gradient(circle at 92% 33%, #cb4154, transparent 10%),
-    radial-gradient(circle at 83% 81%, #228b22, transparent 10%),
-    radial-gradient(circle at 39% 39%, #228b22, transparent 10%),
-    radial-gradient(circle at 57% 32%, #ffdb58, transparent 10%),
-    radial-gradient(circle at 90% 63%, #ffdb58, transparent 10%),
-    radial-gradient(circle at 38% 12%, #40e0d0, transparent 10%),
-    radial-gradient(circle at 37% 90%, #40e0d0, transparent 10%),
-    radial-gradient(circle at 81% 13%, #40e0d0, transparent 10%),
-    radial-gradient(circle at 70% 93%, #ea7e5d, transparent 10%),
-    radial-gradient(circle at 4% 88%, #9dc183, transparent 10%),
-    radial-gradient(circle at 22% 31%, #fff0f5, transparent 10%),
-    radial-gradient(circle at 32% 70%, #fff0f5, transparent 10%),
-    radial-gradient(circle at 66% 42%, #fff0f5, transparent 10%),
-    radial-gradient(circle at 83% 48%, #fff0f5, transparent 10%),
-    radial-gradient(circle at 98% 97%, #fff0f5, transparent 10%),
-    radial-gradient(circle at 20% 17%, #4b0082, transparent 90%),
-    radial-gradient(circle at 72% 54%, #1560bd, transparent 90%),
-    radial-gradient(circle at 96% 94%, #008080, transparent 90%),
-    radial-gradient(circle at 4% 40%, #708090, transparent 90%);
-}
-
-#cssOutput {
-  white-space: pre-wrap;
-  background-color: #f0f0f0;
-  border: 1px solid #ddd;
-  padding: 10px;
-}
-
-footer {
-  margin-top: 4em;
-  font-size: 0.9em;
-  color: #666;
+  .gallery__hint {
+    display: none;
+  }
 }
