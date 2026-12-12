@@ -1,5 +1,5 @@
 import { surprise, today } from "./generate.js";
-import { cssText, fromHash, layers, paint, toHash } from "./gradient.js";
+import { cssText, fromHash, paint, toHash } from "./gradient.js";
 import collection from "./gradients.js";
 import { copy, fullScreen, siteUrl, toast } from "./site.js";
 
@@ -65,14 +65,10 @@ renderCards();
 
 function choose(gradient) {
   current = gradient;
-  paint(stage, gradient);
-  document.documentElement.style.setProperty("--current-background", gradient.background || "transparent");
-  document.documentElement.style.setProperty("--current-gradient", stage.style.backgroundImage);
+  danceClock = null;
+  show(gradient);
   name.textContent = gradient.name;
   describe(gradient);
-  css.textContent = cssText(gradient);
-
-  remix.href = siteUrl(`/gradient-painter/#${toHash(gradient)}`);
   keep.hidden = gradients.includes(gradient);
   forget.hidden = !gradient.kept;
 
@@ -84,6 +80,19 @@ function choose(gradient) {
   // A link to one of the collection is its name; a surprise needs all of it
   const inCollection = gradients.includes(gradient);
   history.replaceState(null, "", `#${inCollection ? encodeURIComponent(gradient.name) : toHash(gradient)}`);
+}
+
+// What's on screen: the picture, its CSS, and the link to remix it. While it
+// dances these follow along.
+let shown = null;
+
+function show(gradient) {
+  shown = gradient;
+  paint(stage, gradient);
+  document.documentElement.style.setProperty("--current-background", gradient.background || "transparent");
+  document.documentElement.style.setProperty("--current-gradient", stage.style.backgroundImage);
+  css.textContent = cssText(gradient);
+  remix.href = siteUrl(`/gradient-painter/#${toHash(gradient)}`);
 }
 
 // The line under the name: who made it, or where it came from
@@ -154,7 +163,7 @@ document.addEventListener("keydown", (event) => {
 // ── Copying and remixing ───────────────────────────────────────────────────
 
 const copyButton = document.getElementById("copy");
-copyButton.addEventListener("click", () => copy(cssText(current), `copied ${current.name}!`, copyButton));
+copyButton.addEventListener("click", () => copy(cssText(shown), `copied ${shown.name}!`, copyButton));
 
 // ── Full screen ────────────────────────────────────────────────────────────
 
@@ -165,16 +174,21 @@ fullScreen(stage, document.getElementById("full-screen"));
 // Each blob drifts round its own little loop, at its own speed.
 
 let frame = null;
+// When this dance started, so it starts from where the gradient is now
+let danceClock = null;
 
 function danceFrame(time) {
-  const seconds = time / 1000;
-  stage.style.backgroundImage = layers(dancing(current, seconds)).join(", ");
+  danceClock ??= time;
+  show(dancing(current, (time - danceClock) / 1000));
   frame = requestAnimationFrame(danceFrame);
 }
 
 // The gradient, a moment into its dance: blobs drift, lines and wheels turn,
-// and a radial one wanders round
+// and a radial one wanders round. Every move starts from nothing, so the
+// dance starts from just where the gradient is.
 function dancing(gradient, seconds) {
+  const wave = (speed, phase) => Math.sin(seconds * speed + phase) - Math.sin(phase);
+  const within = (n) => Math.round(Math.min(100, Math.max(0, n)) * 10) / 10;
   if (gradient.type === "blobs") {
     return {
       ...gradient,
@@ -183,8 +197,8 @@ function dancing(gradient, seconds) {
         const reach = 6 + (i % 3) * 3;
         return {
           ...blob,
-          x: blob.x + Math.sin(seconds * speed + i * 1.7) * reach,
-          y: blob.y + Math.cos(seconds * speed * 1.3 + i) * reach,
+          x: within(blob.x + wave(speed, i * 1.7) * reach),
+          y: within(blob.y + wave(speed * 1.3, i + Math.PI / 2) * reach),
         };
       }),
     };
@@ -192,17 +206,22 @@ function dancing(gradient, seconds) {
   if (gradient.type === "radial") {
     const x = Number.isFinite(gradient.x) ? gradient.x : 50;
     const y = Number.isFinite(gradient.y) ? gradient.y : 50;
-    return { ...gradient, x: x + Math.sin(seconds * 0.4) * 12, y: y + Math.cos(seconds * 0.5) * 12 };
+    return { ...gradient, x: within(x + wave(0.4, 0) * 12), y: within(y + wave(0.5, Math.PI / 2) * 12) };
   }
-  return { ...gradient, angle: (gradient.angle + seconds * 20) % 360 };
+  return { ...gradient, angle: Math.round((gradient.angle + seconds * 20) % 360) };
 }
 
 dance.addEventListener("change", () => {
   if (dance.checked) {
+    danceClock = null;
     frame = requestAnimationFrame(danceFrame);
   } else {
+    // Pause just where it is: that's the gradient now, to copy, remix or keep
     cancelAnimationFrame(frame);
-    paint(stage, current);
+    if (shown !== current) {
+      const { kept: _, ...paused } = shown;
+      choose(paused);
+    }
   }
 });
 
