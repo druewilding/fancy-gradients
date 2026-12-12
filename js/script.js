@@ -136,8 +136,13 @@ document.getElementById("surprise").addEventListener("click", () => {
 const keep = document.getElementById("keep");
 const forget = document.getElementById("forget");
 
-keep.addEventListener("click", () => {
-  const { isNew: _, ...gradient } = current;
+keep.addEventListener("click", () => keepIt(current));
+
+// Keeps a gradient: a surprise from here, or a painting from the painter
+function keepIt({ isNew: _, kept: __, ...gradient }) {
+  // Kept already, if the same link comes again
+  const same = gradients.find((other) => other.kept && toHash(other) === toHash(gradient));
+  if (same) return choose(same);
   // A name of its own, so its link finds it
   const taken = new Set(gradients.map((other) => other.name));
   let unique = gradient.name || "kept";
@@ -149,7 +154,7 @@ keep.addEventListener("click", () => {
   renderCards();
   choose(kept);
   toast(`kept ${unique}!`);
-});
+}
 
 forget.addEventListener("click", () => {
   const index = gradients.indexOf(current);
@@ -234,8 +239,11 @@ dance.addEventListener("change", () => {
 // ── Start ──────────────────────────────────────────────────────────────────
 
 function fromLink() {
+  // From the painter's "keep it": #keep&name=…&…
+  const linked = fromHash(location.hash);
+  if (linked?.name && new URLSearchParams(location.hash.slice(1)).has("keep")) return keepIt(linked);
   const named = gradients.find((gradient) => `#${gradient.name}` === decodeURIComponent(location.hash));
-  choose(named || fromHash(location.hash) || gradients[0]);
+  choose(named || linked || gradients[0]);
 }
 
 fromLink();

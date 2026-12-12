@@ -16,8 +16,9 @@ one in the colours of every day.
 - **Remix** any of them in [Gradient Painter](https://www.druewilding.com/gradient-painter/).
 - **Dance** makes the gradient move: the blobs drift, the lines and wheels
   turn. Stop it to keep it where it is, CSS and all.
-- **Surprise me** makes a brand new gradient. Keep the ones you like: they're
-  saved in your browser, and nowhere else.
+- **Surprise me** makes a brand new gradient. Keep the ones you like, and the
+  ones you paint in Gradient Painter: they're saved in your browser, and
+  nowhere else.
 - **Full screen**, and the arrow keys to go through them.
 
 Every gradient has its own link, so you can share one, even a surprise.
