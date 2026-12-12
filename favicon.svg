@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Soft blobs of colour on a dark violet, like the gallery's nebula -->
+  <defs>
+    <radialGradient id="pink" cx="0.25" cy="0.25" r="0.75">
+      <stop offset="0" stop-color="#ff5ec4" />
+      <stop offset="1" stop-color="#ff5ec4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cyan" cx="0.85" cy="0.7" r="0.65">
+      <stop offset="0" stop-color="#3fe0f0" />
+      <stop offset="1" stop-color="#3fe0f0" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="gold" cx="0.2" cy="0.95" r="0.55">
+      <stop offset="0" stop-color="#ffc75e" />
+      <stop offset="1" stop-color="#ffc75e" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#4b2a8c" />
+  <rect width="64" height="64" rx="14" fill="url(#gold)" />
+  <rect width="64" height="64" rx="14" fill="url(#cyan)" />
+  <rect width="64" height="64" rx="14" fill="url(#pink)" />
+</svg>

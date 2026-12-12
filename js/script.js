@@ -229,5 +229,12 @@ dance.addEventListener("change", () => {
 
 // ── Start ──────────────────────────────────────────────────────────────────
 
-const named = gradients.find((gradient) => `#${gradient.name}` === decodeURIComponent(location.hash));
-choose(named || fromHash(location.hash) || gradients[0]);
+function fromLink() {
+  const named = gradients.find((gradient) => `#${gradient.name}` === decodeURIComponent(location.hash));
+  choose(named || fromHash(location.hash) || gradients[0]);
+}
+
+fromLink();
+// A link pasted into the same tab only changes the part after the #, so the
+// page doesn't load again
+addEventListener("hashchange", fromLink);
