@@ -115,12 +115,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card:hover .card__swatch {
-    transform: scale(1.05) rotate(-3deg);
-  }
-
+  .card:hover .card__swatch,
   .card[aria-pressed="true"] .card__swatch {
-    transform: scale(1.05) rotate(2deg);
+    transform: scale(1.05);
   }
 }
 
