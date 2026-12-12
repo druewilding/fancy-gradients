@@ -27,7 +27,7 @@
 
         <div class="gallery__layout">
           <div id="stage" class="stage" role="img" aria-labelledby="name">
-            <button id="exit-full-screen" class="klods-button stage__exit" type="button">exit full screen</button>
+            <button class="klods-button exit-full-screen" type="button">exit full screen</button>
           </div>
 
           <section class="gallery__show" aria-labelledby="name">
@@ -44,13 +44,22 @@
             </div>
 
             <div class="klods-cluster klods-cluster--gap-2">
-              <button id="copy" class="klods-button klods-button--primary" type="button">copy css</button>
-              <a id="remix" class="klods-button" href="/gradient-painter/">remix in the painter</a>
+              <a id="remix" class="klods-button klods-button--primary" href="/gradient-painter/"
+                >remix in the painter</a
+              >
               <button id="full-screen" class="klods-button" type="button">full screen</button>
               <button id="surprise" class="klods-button klods-button--ghost" type="button">surprise me</button>
             </div>
 
-            <pre class="klods-pre css-output"><code id="css"></code></pre>
+            <div class="css-box">
+              <pre class="klods-pre css-output"><code id="css"></code></pre>
+              <button id="copy" class="css-box__copy" type="button" aria-label="copy the css" title="copy the css">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+              </button>
+            </div>
           </section>
 
           <section class="gallery__pick" aria-label="all the gradients">
@@ -60,13 +69,6 @@
             </p>
           </section>
         </div>
-
-        <aside class="klods-card site-elsewhere">
-          <p>
-            want to design your own? take a look at
-            <a class="klods-link" href="/gradient-painter/">Gradient Painter</a> and let your creativity loose!
-          </p>
-        </aside>
       </main>
 
       <footer class="klods-footer klods-text-center">

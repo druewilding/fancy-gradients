@@ -1,6 +1,6 @@
 import { blobCss, cssText, paint, toHash } from "./gradient.js";
 import gradients from "./gradients.js";
-import { copy, siteUrl } from "./site.js";
+import { copy, fullScreen, siteUrl } from "./site.js";
 
 const stage = document.getElementById("stage");
 const name = document.getElementById("name");
@@ -9,7 +9,6 @@ const css = document.getElementById("css");
 const cards = document.getElementById("cards");
 const remix = document.getElementById("remix");
 const dance = document.getElementById("dance");
-const fullScreen = document.getElementById("full-screen");
 
 let current = gradients[0];
 
@@ -80,16 +79,12 @@ document.addEventListener("keydown", (event) => {
 
 // ── Copying and remixing ───────────────────────────────────────────────────
 
-document.getElementById("copy").addEventListener("click", () => copy(cssText(current), `copied ${current.name}!`));
+const copyButton = document.getElementById("copy");
+copyButton.addEventListener("click", () => copy(cssText(current), `copied ${current.name}!`, copyButton));
 
 // ── Full screen ────────────────────────────────────────────────────────────
 
-if (stage.requestFullscreen) {
-  fullScreen.addEventListener("click", () => stage.requestFullscreen());
-  document.getElementById("exit-full-screen").addEventListener("click", () => document.exitFullscreen());
-} else {
-  fullScreen.hidden = true;
-}
+fullScreen(stage, document.getElementById("full-screen"));
 
 // ── Dancing ────────────────────────────────────────────────────────────────
 //

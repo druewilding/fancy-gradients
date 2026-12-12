@@ -1,7 +1,7 @@
 /* ── Layout ─────────────────────────────────────────────────────────────── */
 
 /* On a phone: the big one, a strip of cards to swipe, then the details.
-   Wider: the cards go down the side. */
+   Wider: the cards go down the left. */
 .gallery__layout {
   display: grid;
   grid-template-areas: "stage" "pick" "show";
@@ -10,9 +10,9 @@
 
 @media (min-width: 60rem) {
   .gallery__layout {
-    grid-template-areas: "stage pick" "show pick";
+    grid-template-areas: "pick stage" "pick show";
     grid-template-rows: auto 1fr;
-    grid-template-columns: minmax(0, 1fr) 21rem;
+    grid-template-columns: minmax(21rem, 28%) minmax(0, 1fr);
     align-items: start;
     column-gap: var(--klods-space-6);
   }
@@ -45,30 +45,6 @@
   border: 1px solid var(--klods-color-border);
   border-radius: var(--klods-radius-lg);
   box-shadow: var(--klods-shadow-md);
-}
-
-.stage:fullscreen {
-  max-height: none;
-  border: 0;
-  border-radius: 0;
-}
-
-.stage__exit {
-  display: none;
-  position: absolute;
-  top: var(--klods-space-4);
-  right: var(--klods-space-4);
-  opacity: 0;
-  transition: opacity var(--klods-transition);
-}
-
-.stage:fullscreen .stage__exit {
-  display: inline-flex;
-}
-
-.stage:fullscreen:hover .stage__exit,
-.stage__exit:focus-visible {
-  opacity: 1;
 }
 
 .stage__bar {
