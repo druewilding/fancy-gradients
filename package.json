@@ -1,0 +1,31 @@
+{
+  "name": "fancy-gradients",
+  "version": "0.0.0",
+  "description": "css gradient ideas",
+  "homepage": "https://www.druewilding.com/fancy-gradients/",
+  "bugs": {
+    "url": "https://github.com/druewilding/fancy-gradients/issues"
+  },
+  "license": "ISC",
+  "author": "Drue Wilding",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/druewilding/fancy-gradients.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "rm -rf dist && mkdir dist && cp -R index.html css js dist/",
+    "dev": "serve --listen 7071",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint --fix",
+    "lint:check": "eslint",
+    "package:lint": "npx npm-package-json-lint ."
+  },
+  "devDependencies": {
+    "eslint-config-plus-prettier": "6.0.1",
+    "serve": "14.2.8"
+  },
+  "private": true,
+  "prettier": "eslint-config-plus-prettier/prettier"
+}
