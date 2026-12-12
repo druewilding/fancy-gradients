@@ -37,16 +37,6 @@
 
 /* ── The big one ────────────────────────────────────────────────────────── */
 
-.stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: 70vh;
-  border: 1px solid var(--klods-color-border);
-  border-radius: var(--klods-radius-lg);
-  box-shadow: var(--klods-shadow-md);
-}
-
 .stage__bar {
   align-items: flex-start;
 }
@@ -116,6 +106,12 @@
 
 .card__name {
   font-size: var(--klods-font-size-sm);
+}
+
+/* One you kept */
+.card--kept .card__name::before {
+  content: "♥ ";
+  color: var(--klods-color-accent);
 }
 
 @media (prefers-reduced-motion: no-preference) {

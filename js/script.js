@@ -1,6 +1,7 @@
-import { blobCss, cssText, paint, toHash } from "./gradient.js";
-import gradients from "./gradients.js";
-import { copy, fullScreen, siteUrl } from "./site.js";
+import { surprise, today } from "./generate.js";
+import { blobCss, cssText, fromHash, paint, toHash } from "./gradient.js";
+import collection from "./gradients.js";
+import { copy, fullScreen, siteUrl, toast } from "./site.js";
 
 const stage = document.getElementById("stage");
 const name = document.getElementById("name");
@@ -10,23 +11,55 @@ const cards = document.getElementById("cards");
 const remix = document.getElementById("remix");
 const dance = document.getElementById("dance");
 
+// ── Kept surprises ─────────────────────────────────────────────────────────
+//
+// Surprises you keep join the collection, saved in this browser only.
+
+const keptKey = "fancy-gradients:kept";
+
+function loadKept() {
+  try {
+    const list = JSON.parse(localStorage.getItem(keptKey)) || [];
+    return list.filter((gradient) => gradient?.name && gradient.type).map((gradient) => ({ ...gradient, kept: true }));
+  } catch {
+    return [];
+  }
+}
+
+function saveKept() {
+  const list = gradients.filter((gradient) => gradient.kept).map(({ kept: _, ...gradient }) => gradient);
+  try {
+    localStorage.setItem(keptKey, JSON.stringify(list));
+  } catch {
+    toast("couldn't save it in this browser, sorry");
+  }
+}
+
+// Today's from daily-color comes first, then the collection, then yours
+const gradients = [today(), ...collection, ...loadKept()];
 let current = gradients[0];
 
 // ── The cards ──────────────────────────────────────────────────────────────
 
-for (const gradient of gradients) {
-  const item = document.createElement("li");
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "card";
-  button.dataset.name = gradient.name;
-  button.innerHTML = '<span class="card__swatch"></span><span class="card__name"></span>';
-  paint(button.firstChild, gradient);
-  button.lastChild.textContent = gradient.name;
-  button.addEventListener("click", () => choose(gradient));
-  item.append(button);
-  cards.append(item);
+function renderCards() {
+  cards.replaceChildren(
+    ...gradients.map((gradient) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = gradient.kept ? "card card--kept" : "card";
+      button.dataset.name = gradient.name;
+      button.innerHTML = '<span class="card__swatch"></span><span class="card__name"></span>';
+      paint(button.firstChild, gradient);
+      button.lastChild.textContent = gradient.name;
+      button.addEventListener("click", () => choose(gradient));
+      item.append(button);
+      return item;
+    })
+  );
 }
+
+renderCards();
 
 // ── Choosing one ───────────────────────────────────────────────────────────
 
@@ -36,21 +69,40 @@ function choose(gradient) {
   document.documentElement.style.setProperty("--current-background", gradient.background || "transparent");
   document.documentElement.style.setProperty("--current-gradient", stage.style.backgroundImage);
   name.textContent = gradient.name;
-  credit.hidden = !gradient.credit;
-  credit.textContent = gradient.credit ? `by ${gradient.credit}` : "";
+  describe(gradient);
   css.textContent = cssText(gradient);
 
   // Only blobs can be painted for now
   remix.hidden = gradient.type !== "blobs";
   remix.href = siteUrl(`/gradient-painter/#${toHash(gradient)}`);
   dance.disabled = gradient.type !== "blobs";
+  keep.hidden = gradients.includes(gradient);
+  forget.hidden = !gradient.kept;
 
   for (const card of cards.querySelectorAll(".card")) {
     const isCurrent = card.dataset.name === gradient.name;
     card.setAttribute("aria-pressed", isCurrent);
     if (isCurrent) showCard(card);
   }
-  history.replaceState(null, "", `#${gradient.name}`);
+  // A link to one of the collection is its name; a surprise needs all of it
+  const inCollection = gradients.includes(gradient);
+  history.replaceState(null, "", `#${inCollection ? encodeURIComponent(gradient.name) : toHash(gradient)}`);
+}
+
+// The line under the name: who made it, or where it came from
+function describe(gradient) {
+  credit.hidden = false;
+  if (gradient.credit) {
+    credit.textContent = `by ${gradient.credit}`;
+  } else if (gradient.about) {
+    credit.innerHTML = `the colours of ${gradient.about}, from <a class="klods-link" href="https://www.druewilding.com/daily-color/">daily-color</a>`;
+  } else if (gradient.kept) {
+    credit.textContent = "one you kept: only you can see it here";
+  } else if (gradient.isNew) {
+    credit.textContent = "brand new, just for you";
+  } else {
+    credit.hidden = true;
+  }
 }
 
 // On a phone the cards are a strip to swipe: bring the chosen one into view,
@@ -67,8 +119,33 @@ function step(by) {
 }
 
 document.getElementById("surprise").addEventListener("click", () => {
-  const others = gradients.filter((gradient) => gradient !== current);
-  choose(others[Math.floor(Math.random() * others.length)]);
+  choose({ ...surprise(), isNew: true });
+});
+
+const keep = document.getElementById("keep");
+const forget = document.getElementById("forget");
+
+keep.addEventListener("click", () => {
+  const { isNew: _, ...gradient } = current;
+  // A name of its own, so its link finds it
+  const taken = new Set(gradients.map((other) => other.name));
+  let unique = gradient.name || "kept";
+  for (let n = 2; taken.has(unique); n++) unique = `${gradient.name || "kept"} ${n}`;
+  const kept = { ...gradient, name: unique, kept: true };
+  gradients.push(kept);
+  saveKept();
+  renderCards();
+  choose(kept);
+  toast(`kept ${unique}!`);
+});
+
+forget.addEventListener("click", () => {
+  const index = gradients.indexOf(current);
+  gradients.splice(index, 1);
+  saveKept();
+  renderCards();
+  toast(`forgot ${current.name}`);
+  choose(gradients[Math.min(index, gradients.length - 1)]);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -121,5 +198,5 @@ dance.addEventListener("change", () => {
 
 // ── Start ──────────────────────────────────────────────────────────────────
 
-const fromLink = gradients.find((gradient) => `#${gradient.name}` === decodeURIComponent(location.hash));
-choose(fromLink || gradients[0]);
+const named = gradients.find((gradient) => `#${gradient.name}` === decodeURIComponent(location.hash));
+choose(named || fromHash(location.hash) || gradients[0]);
