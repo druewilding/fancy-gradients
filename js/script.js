@@ -84,16 +84,20 @@ function choose(gradient) {
 }
 
 // What's on screen: the picture, its CSS, and the link to remix it. While it
-// dances these follow along.
+// dances only the picture moves, and the CSS catches up when it pauses.
 let shown = null;
 
 function show(gradient) {
+  showPicture(gradient);
+  css.textContent = cssText(gradient);
+  remix.href = siteUrl(`/gradient-painter/#${toHash(gradient)}`);
+}
+
+function showPicture(gradient) {
   shown = gradient;
   paint(stage, gradient);
   document.documentElement.style.setProperty("--current-background", gradient.background || "transparent");
   document.documentElement.style.setProperty("--current-gradient", stage.style.backgroundImage);
-  css.textContent = cssText(gradient);
-  remix.href = siteUrl(`/gradient-painter/#${toHash(gradient)}`);
 }
 
 // The line under the name: who made it, or where it came from
@@ -181,7 +185,7 @@ let danceClock = null;
 
 function danceFrame(time) {
   danceClock ??= time;
-  show(dancing(current, (time - danceClock) / 1000));
+  showPicture(dancing(current, (time - danceClock) / 1000));
   frame = requestAnimationFrame(danceFrame);
 }
 
