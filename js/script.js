@@ -35,8 +35,9 @@ function saveKept() {
   }
 }
 
-// Today's from daily-color comes first, then the collection, then yours
-const gradients = [today(), ...collection, ...loadKept()];
+// Today's from daily-color comes first, then the collection and yours, A to Z
+const byName = (a, b) => a.name.localeCompare(b.name);
+const gradients = [today(), ...[...collection, ...loadKept()].sort(byName)];
 let current = gradients[0];
 
 // ── The cards ──────────────────────────────────────────────────────────────
@@ -138,7 +139,8 @@ keep.addEventListener("click", () => {
   let unique = gradient.name || "kept";
   for (let n = 2; taken.has(unique); n++) unique = `${gradient.name || "kept"} ${n}`;
   const kept = { ...gradient, name: unique, kept: true };
-  gradients.push(kept);
+  const after = gradients.findIndex((other, i) => i > 0 && byName(other, kept) > 0);
+  gradients.splice(after < 0 ? gradients.length : after, 0, kept);
   saveKept();
   renderCards();
   choose(kept);
