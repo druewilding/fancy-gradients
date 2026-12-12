@@ -1,5 +1,5 @@
 import { surprise, today } from "./generate.js";
-import { blobCss, cssText, fromHash, paint, toHash } from "./gradient.js";
+import { cssText, fromHash, layers, paint, toHash } from "./gradient.js";
 import collection from "./gradients.js";
 import { copy, fullScreen, siteUrl, toast } from "./site.js";
 
@@ -72,10 +72,7 @@ function choose(gradient) {
   describe(gradient);
   css.textContent = cssText(gradient);
 
-  // Only blobs can be painted for now
-  remix.hidden = gradient.type !== "blobs";
   remix.href = siteUrl(`/gradient-painter/#${toHash(gradient)}`);
-  dance.disabled = gradient.type !== "blobs";
   keep.hidden = gradients.includes(gradient);
   forget.hidden = !gradient.kept;
 
@@ -170,21 +167,34 @@ fullScreen(stage, document.getElementById("full-screen"));
 let frame = null;
 
 function danceFrame(time) {
-  if (current.type === "blobs") {
-    const seconds = time / 1000;
-    stage.style.backgroundImage = current.blobs
-      .map((blob, i) => {
+  const seconds = time / 1000;
+  stage.style.backgroundImage = layers(dancing(current, seconds)).join(", ");
+  frame = requestAnimationFrame(danceFrame);
+}
+
+// The gradient, a moment into its dance: blobs drift, lines and wheels turn,
+// and a radial one wanders round
+function dancing(gradient, seconds) {
+  if (gradient.type === "blobs") {
+    return {
+      ...gradient,
+      blobs: gradient.blobs.map((blob, i) => {
         const speed = 0.25 + (i % 5) * 0.07;
         const reach = 6 + (i % 3) * 3;
-        return blobCss({
+        return {
           ...blob,
           x: blob.x + Math.sin(seconds * speed + i * 1.7) * reach,
           y: blob.y + Math.cos(seconds * speed * 1.3 + i) * reach,
-        });
-      })
-      .join(", ");
+        };
+      }),
+    };
   }
-  frame = requestAnimationFrame(danceFrame);
+  if (gradient.type === "radial") {
+    const x = Number.isFinite(gradient.x) ? gradient.x : 50;
+    const y = Number.isFinite(gradient.y) ? gradient.y : 50;
+    return { ...gradient, x: x + Math.sin(seconds * 0.4) * 12, y: y + Math.cos(seconds * 0.5) * 12 };
+  }
+  return { ...gradient, angle: (gradient.angle + seconds * 20) % 360 };
 }
 
 dance.addEventListener("change", () => {
