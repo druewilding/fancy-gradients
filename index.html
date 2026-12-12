@@ -3,49 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fancy Gradients</title>
+    <meta name="description" content="a collection of fancy css gradients to copy, remix and enjoy" />
+    <link rel="stylesheet" href="https://unpkg.com/klods-css@2/dist/klods.min.css" />
+    <link rel="stylesheet" href="css/site.css" />
     <link rel="stylesheet" href="css/style.css" />
+    <title>Fancy Gradients</title>
   </head>
 
   <body>
-    <h1>Fancy Gradients</h1>
-    <p>Choose a fancy gradient style</p>
+    <div class="klods-page">
+      <header class="klods-header site-header">
+        <nav class="klods-segmented site-nav" aria-label="gradient tools">
+          <a class="klods-segmented__option" href="/fancy-gradients/" aria-current="page">Fancy Gradients</a>
+          <a class="klods-segmented__option" href="/gradient-painter/">Gradient Painter</a>
+        </nav>
+      </header>
 
-    <div>
-      <span class="box windfall active" title="windfall"></span>
-      <span class="box party" title="party"></span>
-      <span class="box fun" title="fun"></span>
-      <span class="box swishy" title="swishy"></span>
-      <span class="box sunray" title="sunray"></span>
-      <span class="box spotlights" title="spotlights"></span>
-      <span class="box showdown" title="showdown"></span>
-      <span class="box fresh" title="fresh"></span>
-      <span class="box bubbles" title="bubbles"></span>
-      <span class="box wow" title="wow"></span>
-      <span class="box dusky" title="dusky"></span>
-      <span class="box jupiter" title="jupiter"></span>
-      <span class="box juice" title="juice"></span>
-      <span class="box minty" title="minty"></span>
-      <span class="box lavender" title="lavender"></span>
-      <span class="box corporate" title="corporate"></span>
-      <span class="box peach" title="peach"></span>
-      <span class="box yummy" title="yummy"></span>
-      <span class="box political" title="political"></span>
-      <span class="box elmer" title="elmer"></span>
+      <main class="klods-content gallery">
+        <header class="site-intro">
+          <h1 class="site-title">Fancy Gradients</h1>
+          <p class="klods-lead klods-muted">Choose a fancy gradient style</p>
+        </header>
+
+        <div class="gallery__layout">
+          <div id="stage" class="stage" role="img" aria-labelledby="name">
+            <button id="exit-full-screen" class="klods-button stage__exit" type="button">exit full screen</button>
+          </div>
+
+          <section class="gallery__show" aria-labelledby="name">
+            <div class="klods-spread stage__bar">
+              <div>
+                <h2 id="name" class="stage__name"></h2>
+                <p id="credit" class="klods-muted stage__credit" hidden></p>
+              </div>
+              <label class="klods-switch">
+                <input id="dance" class="klods-switch__input" type="checkbox" role="switch" />
+                <span class="klods-switch__track"></span>
+                <span class="klods-switch__label">dance</span>
+              </label>
+            </div>
+
+            <div class="klods-cluster klods-cluster--gap-2">
+              <button id="copy" class="klods-button klods-button--primary" type="button">copy css</button>
+              <a id="remix" class="klods-button" href="/gradient-painter/">remix in the painter</a>
+              <button id="full-screen" class="klods-button" type="button">full screen</button>
+              <button id="surprise" class="klods-button klods-button--ghost" type="button">surprise me</button>
+            </div>
+
+            <pre class="klods-pre css-output"><code id="css"></code></pre>
+          </section>
+
+          <section class="gallery__pick" aria-label="all the gradients">
+            <ul id="cards" class="cards"></ul>
+            <p class="klods-muted gallery__hint">
+              tip: <kbd class="klods-kbd">←</kbd> and <kbd class="klods-kbd">→</kbd> flick through them
+            </p>
+          </section>
+        </div>
+
+        <aside class="klods-card site-elsewhere">
+          <p>
+            want to design your own? take a look at
+            <a class="klods-link" href="/gradient-painter/">Gradient Painter</a> and let your creativity loose!
+          </p>
+        </aside>
+      </main>
+
+      <footer class="klods-footer klods-text-center">
+        Made by <a class="klods-link" href="https://www.druewilding.com/">Drue Wilding</a>
+      </footer>
     </div>
 
-    <div id="demo" class="windfall"></div>
-
-    <h2>CSS</h2>
-    <pre id="cssOutput"></pre>
-
-    <footer>
-      <p>
-        want to design your own? take a look at <a href="/gradient-painter/">Gradient Painter</a> and let your
-        creativity loose!
-      </p>
-    </footer>
-
-    <script src="js/script.js"></script>
+    <script type="module" src="js/script.js"></script>
   </body>
 </html>
